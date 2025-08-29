@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Atrapa a los Mobs de Minecraft</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #cceeff;
+      font-family: Arial, sans-serif;
+    }
+    #mob {
+      width: 80px;
+      height: 80px;
+      position: absolute;
+      cursor: pointer;
+    }
+    #score, #timer {
+      position: fixed;
+      top: 10px;
+      font-size: 20px;
+      font-weight: bold;
+      background: rgba(255,255,255,0.8);
+      padding: 5px 10px;
+      border-radius: 10px;
+    }
+    #score { left: 10px; }
+    #timer { right: 10px; }
+    #gameover {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 40px;
+      font-weight: bold;
+      color: red;
+      display: none;
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="score">Puntos: 0</div>
+  <div id="timer">Tiempo: 30</div>
+  <img id="mob" src="https://pngimg.com/uploads/minecraft/minecraft_PNG59.png" alt="Mob de Minecraft">
+  <div id="gameover">🎮 ¡Juego Terminado! 🎮</div>
+
+  <!-- Efectos de sonido -->
+  <audio id="sound-creeper" src="https://freesound.org/data/previews/341/341695_5865517-lq.mp3"></audio>
+  <audio id="sound-steve" src="https://freesound.org/data/previews/421/421103_5121236-lq.mp3"></audio>
+  <audio id="sound-zombie" src="https://freesound.org/data/previews/476/476178_10058664-lq.mp3"></audio>
+  <audio id="sound-enderman" src="https://freesound.org/data/previews/178/178876_3334763-lq.mp3"></audio>
+
+  <script>
+    let mob = document.getElementById("mob");
+    let scoreDisplay = document.getElementById("score");
+    let timerDisplay = document.getElementById("timer");
+    let gameOverDisplay = document.getElementById("gameover");
+
+    let score = 0;
+    let timeLeft = 30;
+    let gameActive = true;
+
+    // Lista de mobs con puntos y sonidos
+    let mobs = [
+      { img: "https://pngimg.com/uploads/minecraft/minecraft_PNG59.png", sound: "sound-creeper", points: -3, name: "Creeper" }, 
+      { img: "https://pngimg.com/uploads/minecraft/minecraft_PNG11.png", sound: "sound-steve", points: 2, name: "Steve" },   
+      { img: "https://pngimg.com/uploads/minecraft/minecraft_PNG41.png", sound: "sound-enderman", points: 1, name: "Enderman" }, 
+      { img: "https://pngimg.com/uploads/minecraft/minecraft_PNG71.png", sound: "sound-zombie", points: 1, name: "Zombie" }   
+    ];
+
+    // Mueve el mob a un lugar aleatorio
+    function moveMob() {
+      if (!gameActive) return;
+      let x = Math.random() * (window.innerWidth - 80);
+      let y = Math.random() * (window.innerHeight - 80);
+      mob.style.left = x + "px";
+      mob.style.top = y + "px";
+
+      // Cambia el mob al azar
+      let randomMob = mobs[Math.floor(Math.random() * mobs.length)];
+      mob.src = randomMob.img;
+      mob.dataset.sound = randomMob.sound;
+      mob.dataset.points = randomMob.points;
+      mob.dataset.name = randomMob.name;
+    }
+
+    // Al hacer clic: sumar/restar puntos según el mob
+    mob.onclick = function() {
+      if (!gameActive) return;
+      let points = parseInt(mob.dataset.points);
+      score += points;
+      scoreDisplay.textContent = "Puntos: " + score;
+      
+      // Reproduce sonido
+      document.getElementById(mob.dataset.sound).play();
+
+      // Mostrar momentáneamente qué pasó
+      if (points > 0) {
+        scoreDisplay.textContent += ` (+${points})`;
+      } else {
+        scoreDisplay.textContent += ` (${points})`;
+      }
+
+      moveMob();
+    };
+
+    // Temporizador de 30 segundos
+    let countdown = setInterval(function() {
+      if (timeLeft > 0) {
+        timeLeft--;
+        timerDisplay.textContent = "Tiempo: " + timeLeft;
+      } else {
+        clearInterval(countdown);
+        gameActive = false;
+        mob.style.display = "none";
+        gameOverDisplay.style.display = "block";
+        gameOverDisplay.textContent = "🎮 ¡Juego Terminado! 🎮\nPuntos: " + score;
+      }
+    }, 1000);
+
+    // Coloca el mob al inicio
+    moveMob();
+  </script>
+</body>
+</html>
